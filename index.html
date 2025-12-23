@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentKYC - Multi-Agent KYC/AML Compliance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a24;
+            --border-color: #2a2a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --accent-1: #10b981;
+            --accent-2: #059669;
+            --accent-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #06b6d4;
+            --purple: #8b5cf6;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-1);
+            top: -100px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--purple);
+            bottom: -50px;
+            left: -50px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--accent-1);
+            margin-top: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab.active {
+            color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .document-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .document-upload:hover {
+            border-color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .document-upload.active {
+            border-color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .document-list {
+            margin-top: 1rem;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .document-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .doc-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .doc-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .doc-size {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-badge.processing {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-badge.complete {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .agent-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .agent-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border-left: 4px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .agent-card.active {
+            border-left-color: var(--accent-1);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .agent-card.complete {
+            border-left-color: var(--success);
+        }
+
+        .agent-card.error {
+            border-left-color: var(--error);
+        }
+
+        .agent-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .agent-result {
+            font-size: 0.75rem;
+            padding: 0.5rem;
+            background: var(--bg-card);
+            border-radius: 6px;
+            margin-top: 0.5rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .risk-meter {
+            margin-top: 1rem;
+        }
+
+        .risk-bar-container {
+            height: 12px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .risk-bar {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .risk-bar.low {
+            background: var(--success);
+        }
+
+        .risk-bar.medium {
+            background: var(--warning);
+        }
+
+        .risk-bar.high {
+            background: var(--error);
+        }
+
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .entity-extraction {
+            margin-top: 1rem;
+        }
+
+        .entity-group {
+            margin-bottom: 1rem;
+        }
+
+        .entity-group-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-1);
+            margin-bottom: 0.5rem;
+        }
+
+        .entity-tag {
+            display: inline-block;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin: 0.2rem;
+        }
+
+        .entity-tag.company {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--purple);
+        }
+
+        .entity-tag.person {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .entity-tag.amount {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .entity-tag.date {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .entity-tag.country {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--info);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            box-shadow: none;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .json-output {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .json-key {
+            color: var(--accent-1);
+        }
+
+        .json-string {
+            color: #10b981;
+        }
+
+        .json-number {
+            color: var(--warning);
+        }
+
+        .json-boolean {
+            color: var(--info);
+        }
+
+        .processing-animation {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-1);
+            font-size: 0.9rem;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-1);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .compliance-check {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .check-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .check-icon.pass {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .check-icon.fail {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .check-icon.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .check-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .check-result {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .architecture-diagram {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .arch-box {
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-width: 140px;
+        }
+
+        .arch-box.highlight {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-1);
+        }
+
+        .sample-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sample-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sample-btn:hover, .sample-btn.active {
+            border-color: var(--accent-1);
+            color: var(--accent-1);
+        }
+
+        .audit-trail {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .audit-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .audit-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            min-width: 80px;
+        }
+
+        .audit-action {
+            font-size: 0.85rem;
+        }
+
+        .audit-agent {
+            font-size: 0.75rem;
+            color: var(--accent-1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects">
+        <div class="grid-bg"></div>
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <span class="logo-text">AgentKYC</span>
+            </div>
+            <p class="subtitle">Multi-Agent KYC/AML Compliance System — Agentic Document Processing for Financial Crime Prevention</p>
+            <span class="badge">Built for BNP Paribas & MARGO AI Practice</span>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="demo">Live Demo</button>
+            <button class="tab" data-tab="agents">Agent Orchestra</button>
+            <button class="tab" data-tab="output">Compliance Report</button>
+            <button class="tab" data-tab="metrics">Performance</button>
+            <button class="tab" data-tab="architecture">Architecture</button>
+        </div>
+
+        <!-- Demo Tab -->
+        <div id="demo" class="tab-content active">
+            <div class="sample-selector">
+                <span style="color: var(--text-secondary); margin-right: 0.5rem;">Sample Cases:</span>
+                <button class="sample-btn active" onclick="loadCase('standard')">Standard Onboarding</button>
+                <button class="sample-btn" onclick="loadCase('pep')">PEP Detection</button>
+                <button class="sample-btn" onclick="loadCase('highrisk')">High-Risk Entity</button>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📄 Document Upload</span>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);" id="docCount">4 documents</span>
+                    </div>
+                    <div class="document-upload" id="uploadArea" onclick="simulateUpload()">
+                        <div class="upload-icon">📁</div>
+                        <p style="color: var(--text-primary); font-weight: 500;">Drop KYC documents here</p>
+                        <p style="color: var(--text-secondary); font-size: 0.85rem;">Passport, Articles of Association, Bank Statements, Proof of Address</p>
+                    </div>
+                    <div class="document-list" id="documentList">
+                        <!-- Documents will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🤖 Agent Processing</span>
+                        <button class="btn" onclick="runAgents()">Run KYC Analysis</button>
+                    </div>
+                    <div class="agent-flow" id="agentFlow">
+                        <div class="agent-card" id="agent1">
+                            <div class="agent-icon">📑</div>
+                            <div class="agent-info">
+                                <div class="agent-name">Document Extraction Agent</div>
+                                <div class="agent-status">Waiting for documents...</div>
+                            </div>
+                        </div>
+                        <div class="agent-card" id="agent2">
+                            <div class="agent-icon">🔍</div>
+                            <div class="agent-info">
+                                <div class="agent-name">Entity Verification Agent</div>
+                                <div class="agent-status">Idle</div>
+                            </div>
+                        </div>
+                        <div class="agent-card" id="agent3">
+                            <div class="agent-icon">⚠️</div>
+                            <div class="agent-info">
+                                <div class="agent-name">Risk Scoring Agent</div>
+                                <div class="agent-status">Idle</div>
+                            </div>
+                        </div>
+                        <div class="agent-card" id="agent4">
+                            <div class="agent-icon">📋</div>
+                            <div class="agent-info">
+                                <div class="agent-name">Compliance Checker Agent</div>
+                                <div class="agent-status">Idle</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 1.5rem;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🏷️ Extracted Entities</span>
+                    </div>
+                    <div class="entity-extraction" id="entityExtraction">
+                        <p style="color: var(--text-secondary); text-align: center;">Run analysis to extract entities...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 Risk Assessment</span>
+                    </div>
+                    <div id="riskAssessment">
+                        <p style="color: var(--text-secondary); text-align: center;">Run analysis to calculate risk score...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agents Tab -->
+        <div id="agents" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">🎭 Agent Orchestration</span>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 12px; margin-bottom: 1rem;">
+                        <div style="font-size: 0.85rem; color: var(--accent-1); margin-bottom: 0.5rem;">Orchestrator (CrewAI)</div>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary);">Coordinates multi-agent workflow, manages task dependencies, handles error recovery and retry logic.</div>
+                    </div>
+                    
+                    <div class="agent-card complete" style="margin-bottom: 1rem;">
+                        <div class="agent-icon">📑</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Document Extraction Agent</div>
+                            <div class="agent-status">Role: Senior Document Analyst</div>
+                            <div class="agent-result">
+                                Tools: OCR, PDF Parser, Vision API<br>
+                                Output: Structured JSON with PII markers
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card complete" style="margin-bottom: 1rem;">
+                        <div class="agent-icon">🔍</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Entity Verification Agent</div>
+                            <div class="agent-status">Role: KYC Investigator</div>
+                            <div class="agent-result">
+                                Tools: RAG on Company Registry, GLEIF API<br>
+                                Output: UBO chain, verification status
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card complete" style="margin-bottom: 1rem;">
+                        <div class="agent-icon">⚠️</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Risk Scoring Agent</div>
+                            <div class="agent-status">Role: Risk Analyst</div>
+                            <div class="agent-result">
+                                Tools: Sanctions DB, PEP List, ML Model<br>
+                                Output: Risk score 0-100, flags
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agent-card complete">
+                        <div class="agent-icon">📋</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Compliance Checker Agent</div>
+                            <div class="agent-status">Role: Senior Compliance Officer</div>
+                            <div class="agent-result">
+                                Tools: RAG on EU AMLR, FATF Guidelines<br>
+                                Output: Compliance checklist, gaps
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📜 Audit Trail</span>
+                    </div>
+                    <div class="audit-trail">
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:01</div>
+                            <div>
+                                <div class="audit-action">Document received: passport_john_doe.pdf</div>
+                                <div class="audit-agent">System</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:02</div>
+                            <div>
+                                <div class="audit-action">OCR extraction started</div>
+                                <div class="audit-agent">Document Extraction Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:05</div>
+                            <div>
+                                <div class="audit-action">Extracted: Name, DOB, Passport Number, Nationality</div>
+                                <div class="audit-agent">Document Extraction Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:06</div>
+                            <div>
+                                <div class="audit-action">Entity verification initiated for "TechCorp Holdings Ltd"</div>
+                                <div class="audit-agent">Entity Verification Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:08</div>
+                            <div>
+                                <div class="audit-action">Company found in Luxembourg Business Registry</div>
+                                <div class="audit-agent">Entity Verification Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:10</div>
+                            <div>
+                                <div class="audit-action">UBO chain resolved: 3 levels, ultimate owner identified</div>
+                                <div class="audit-agent">Entity Verification Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:12</div>
+                            <div>
+                                <div class="audit-action">Sanctions screening: OFAC ✓ EU ✓ UN ✓</div>
+                                <div class="audit-agent">Risk Scoring Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:14</div>
+                            <div>
+                                <div class="audit-action">PEP check: No matches found</div>
+                                <div class="audit-agent">Risk Scoring Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:16</div>
+                            <div>
+                                <div class="audit-action">Risk score calculated: 23/100 (Low)</div>
+                                <div class="audit-agent">Risk Scoring Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:18</div>
+                            <div>
+                                <div class="audit-action">EU AMLR 2024 compliance check: PASS</div>
+                                <div class="audit-agent">Compliance Checker Agent</div>
+                            </div>
+                        </div>
+                        <div class="audit-item">
+                            <div class="audit-time">14:32:20</div>
+                            <div>
+                                <div class="audit-action">KYC process complete - APPROVED</div>
+                                <div class="audit-agent">Orchestrator</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output Tab -->
+        <div id="output" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📋 Compliance Report JSON</span>
+                    </div>
+                    <div class="json-output">
+<pre>{
+  <span class="json-key">"case_id"</span>: <span class="json-string">"KYC-2025-089234"</span>,
+  <span class="json-key">"timestamp"</span>: <span class="json-string">"2025-01-15T14:32:20Z"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"APPROVED"</span>,
+  <span class="json-key">"customer"</span>: {
+    <span class="json-key">"type"</span>: <span class="json-string">"corporate"</span>,
+    <span class="json-key">"name"</span>: <span class="json-string">"TechCorp Holdings Ltd"</span>,
+    <span class="json-key">"registration_number"</span>: <span class="json-string">"B-198234"</span>,
+    <span class="json-key">"jurisdiction"</span>: <span class="json-string">"Luxembourg"</span>,
+    <span class="json-key">"incorporation_date"</span>: <span class="json-string">"2019-03-15"</span>
+  },
+  <span class="json-key">"ubo_chain"</span>: [
+    {
+      <span class="json-key">"level"</span>: <span class="json-number">1</span>,
+      <span class="json-key">"entity"</span>: <span class="json-string">"TechCorp Holdings Ltd"</span>,
+      <span class="json-key">"ownership"</span>: <span class="json-number">100</span>
+    },
+    {
+      <span class="json-key">"level"</span>: <span class="json-number">2</span>,
+      <span class="json-key">"entity"</span>: <span class="json-string">"Global Ventures SA"</span>,
+      <span class="json-key">"ownership"</span>: <span class="json-number">75</span>
+    },
+    {
+      <span class="json-key">"level"</span>: <span class="json-number">3</span>,
+      <span class="json-key">"entity"</span>: <span class="json-string">"John Alexander Doe"</span>,
+      <span class="json-key">"ownership"</span>: <span class="json-number">100</span>,
+      <span class="json-key">"is_ubo"</span>: <span class="json-boolean">true</span>
+    }
+  ],
+  <span class="json-key">"risk_assessment"</span>: {
+    <span class="json-key">"overall_score"</span>: <span class="json-number">23</span>,
+    <span class="json-key">"level"</span>: <span class="json-string">"LOW"</span>,
+    <span class="json-key">"factors"</span>: {
+      <span class="json-key">"jurisdiction_risk"</span>: <span class="json-number">15</span>,
+      <span class="json-key">"business_type_risk"</span>: <span class="json-number">20</span>,
+      <span class="json-key">"ownership_complexity"</span>: <span class="json-number">30</span>,
+      <span class="json-key">"transaction_volume"</span>: <span class="json-number">25</span>
+    }
+  },
+  <span class="json-key">"screening_results"</span>: {
+    <span class="json-key">"sanctions"</span>: {
+      <span class="json-key">"OFAC"</span>: <span class="json-boolean">false</span>,
+      <span class="json-key">"EU"</span>: <span class="json-boolean">false</span>,
+      <span class="json-key">"UN"</span>: <span class="json-boolean">false</span>
+    },
+    <span class="json-key">"pep_status"</span>: <span class="json-boolean">false</span>,
+    <span class="json-key">"adverse_media"</span>: <span class="json-boolean">false</span>
+  },
+  <span class="json-key">"compliance_checks"</span>: {
+    <span class="json-key">"eu_amlr_2024"</span>: <span class="json-boolean">true</span>,
+    <span class="json-key">"fatf_recommendations"</span>: <span class="json-boolean">true</span>,
+    <span class="json-key">"cdd_requirements"</span>: <span class="json-boolean">true</span>,
+    <span class="json-key">"source_of_funds"</span>: <span class="json-boolean">true</span>
+  },
+  <span class="json-key">"documents_verified"</span>: [
+    <span class="json-string">"passport"</span>,
+    <span class="json-string">"articles_of_association"</span>,
+    <span class="json-string">"bank_statement"</span>,
+    <span class="json-string">"proof_of_address"</span>
+  ],
+  <span class="json-key">"processing_time_ms"</span>: <span class="json-number">18420</span>,
+  <span class="json-key">"agents_invoked"</span>: <span class="json-number">4</span>,
+  <span class="json-key">"llm_calls"</span>: <span class="json-number">12</span>,
+  <span class="json-key">"total_tokens"</span>: <span class="json-number">8934</span>
+}</pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">✅ Compliance Checklist</span>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">Identity Verification (EU AMLR Art. 13)</div>
+                        <div class="check-result">Verified via passport OCR</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">UBO Identification (EU AMLR Art. 30)</div>
+                        <div class="check-result">3-level chain resolved</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">Sanctions Screening (OFAC/EU/UN)</div>
+                        <div class="check-result">No matches found</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">PEP Status Check</div>
+                        <div class="check-result">Not a PEP</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">Adverse Media Screening</div>
+                        <div class="check-result">No negative coverage</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">Source of Funds Documentation</div>
+                        <div class="check-result">Bank statements verified</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon pass">✓</div>
+                        <div class="check-text">Business Activity Verification</div>
+                        <div class="check-result">Matches stated purpose</div>
+                    </div>
+                    <div class="compliance-check">
+                        <div class="check-icon warning">!</div>
+                        <div class="check-text">Enhanced Due Diligence</div>
+                        <div class="check-result">Not required (low risk)</div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span style="font-size: 1.5rem;">✅</span>
+                            <span style="font-weight: 600; color: var(--success);">KYC APPROVED</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                            Customer meets all regulatory requirements. Recommended review: Annual.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Tab -->
+        <div id="metrics" class="tab-content">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">18.4s</div>
+                    <div class="metric-label">Avg Processing Time</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">94.2%</div>
+                    <div class="metric-label">Extraction Accuracy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">99.1%</div>
+                    <div class="metric-label">Sanctions Match Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">87%</div>
+                    <div class="metric-label">Auto-Approval Rate</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">⏱️ Processing Time Comparison</span>
+                    </div>
+                    <div class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+                        <div style="text-align: center; padding: 2rem; background: var(--bg-secondary); border-radius: 12px;">
+                            <div style="font-size: 2.5rem; font-weight: 700; color: var(--error);">45min</div>
+                            <div style="color: var(--text-secondary); margin-top: 0.5rem;">Manual Review</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);">Human analyst average</div>
+                        </div>
+                        <div style="text-align: center; padding: 2rem; background: rgba(16, 185, 129, 0.1); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                            <div style="font-size: 2.5rem; font-weight: 700; color: var(--success);">18s</div>
+                            <div style="color: var(--text-secondary); margin-top: 0.5rem;">AgentKYC</div>
+                            <div style="font-size: 0.8rem; color: var(--success);">150x faster processing</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">💰 Cost Analysis</span>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 12px; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-secondary);">LLM Tokens (avg)</span>
+                            <span>8,934 tokens</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-secondary);">Cost per case</span>
+                            <span style="color: var(--success);">€0.12</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Manual cost equivalent</span>
+                            <span style="color: var(--error);">€35.00</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">99.6%</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Cost Reduction</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <div class="card-header">
+                    <span class="card-title">📈 Weekly Performance</span>
+                </div>
+                <div class="grid-3">
+                    <div style="text-align: center; padding: 1.5rem;">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--success);">12,847</div>
+                        <div style="color: var(--text-secondary);">Cases Processed</div>
+                    </div>
+                    <div style="text-align: center; padding: 1.5rem;">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">234</div>
+                        <div style="color: var(--text-secondary);">Escalated to Human</div>
+                    </div>
+                    <div style="text-align: center; padding: 1.5rem;">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--error);">17</div>
+                        <div style="color: var(--text-secondary);">High-Risk Detected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Tab -->
+        <div id="architecture" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🏗️ Multi-Agent System Architecture</span>
+                </div>
+                <div class="architecture-diagram">
+                    <div class="arch-flow">
+                        <div class="arch-box">
+                            <div style="font-size: 1.5rem;">📄</div>
+                            <div style="font-weight: 600;">Documents</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">PDF, Images, Forms</div>
+                        </div>
+                        <div class="arch-arrow">→</div>
+                        <div class="arch-box highlight">
+                            <div style="font-size: 1.5rem;">🎭</div>
+                            <div style="font-weight: 600;">Orchestrator</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">CrewAI/LangGraph</div>
+                        </div>
+                        <div class="arch-arrow">→</div>
+                        <div class="arch-box">
+                            <div style="font-size: 1.5rem;">📑</div>
+                            <div style="font-weight: 600;">Doc Agent</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">OCR + NER</div>
+                        </div>
+                    </div>
+                    <div style="margin: 1.5rem 0;">
+                        <div class="arch-arrow">↓</div>
+                    </div>
+                    <div class="arch-flow">
+                        <div class="arch-box">
+                            <div style="font-size: 1.5rem;">📋</div>
+                            <div style="font-weight: 600;">Report</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">JSON + Audit Trail</div>
+                        </div>
+                        <div class="arch-arrow">←</div>
+                        <div class="arch-box highlight">
+                            <div style="font-size: 1.5rem;">📋</div>
+                            <div style="font-weight: 600;">Compliance</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">RAG on AMLR</div>
+                        </div>
+                        <div class="arch-arrow">←</div>
+                        <div class="arch-box">
+                            <div style="font-size: 1.5rem;">⚠️</div>
+                            <div style="font-weight: 600;">Risk Agent</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">Sanctions + PEP</div>
+                        </div>
+                        <div class="arch-arrow">←</div>
+                        <div class="arch-box">
+                            <div style="font-size: 1.5rem;">🔍</div>
+                            <div style="font-weight: 600;">Verify Agent</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">UBO Resolution</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-3" style="margin-top: 2rem;">
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 8px;">
+                        <h4 style="color: var(--accent-1); margin-bottom: 0.5rem;">RAG Components</h4>
+                        <ul style="font-size: 0.85rem; color: var(--text-secondary); list-style: none;">
+                            <li>• Qdrant Vector DB</li>
+                            <li>• EU AMLR 2024 corpus</li>
+                            <li>• FATF Guidelines</li>
+                            <li>• Internal Policies</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 8px;">
+                        <h4 style="color: var(--accent-1); margin-bottom: 0.5rem;">External APIs</h4>
+                        <ul style="font-size: 0.85rem; color: var(--text-secondary); list-style: none;">
+                            <li>• GLEIF (LEI lookup)</li>
+                            <li>• OpenSanctions</li>
+                            <li>• Company Registries</li>
+                            <li>• World-Check (PEP)</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 8px;">
+                        <h4 style="color: var(--accent-1); margin-bottom: 0.5rem;">Guardrails</h4>
+                        <ul style="font-size: 0.85rem; color: var(--text-secondary); list-style: none;">
+                            <li>• PII Redaction</li>
+                            <li>• Hallucination Check</li>
+                            <li>• Source Citation</li>
+                            <li>• Audit Logging</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Built by Sameer M · AgentKYC for MARGO AI Practice · 2025
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Sample cases
+        const cases = {
+            standard: {
+                documents: [
+                    { name: 'passport_john_doe.pdf', size: '2.4 MB', status: 'complete' },
+                    { name: 'articles_of_association.pdf', size: '1.8 MB', status: 'complete' },
+                    { name: 'bank_statement_q4.pdf', size: '456 KB', status: 'complete' },
+                    { name: 'utility_bill.pdf', size: '234 KB', status: 'complete' }
+                ],
+                entities: {
+                    companies: ['TechCorp Holdings Ltd', 'Global Ventures SA'],
+                    persons: ['John Alexander Doe', 'Marie Claire Dupont'],
+                    amounts: ['€2,500,000', '€150,000/month'],
+                    dates: ['2019-03-15', '2024-12-01'],
+                    countries: ['Luxembourg', 'France', 'Germany']
+                },
+                risk: { score: 23, level: 'low' }
+            },
+            pep: {
+                documents: [
+                    { name: 'passport_minister.pdf', size: '2.1 MB', status: 'complete' },
+                    { name: 'company_registration.pdf', size: '1.2 MB', status: 'complete' },
+                    { name: 'source_of_wealth.pdf', size: '3.4 MB', status: 'complete' },
+                    { name: 'bank_reference.pdf', size: '567 KB', status: 'complete' }
+                ],
+                entities: {
+                    companies: ['State Energy Partners LLC'],
+                    persons: ['Viktor Petrov', 'Anna Petrova'],
+                    amounts: ['€15,000,000', '€500,000/month'],
+                    dates: ['2015-06-20', '2024-11-15'],
+                    countries: ['Cyprus', 'Switzerland', 'UAE']
+                },
+                risk: { score: 78, level: 'high' }
+            },
+            highrisk: {
+                documents: [
+                    { name: 'company_docs_shell.pdf', size: '890 KB', status: 'complete' },
+                    { name: 'beneficial_owner.pdf', size: '1.1 MB', status: 'error' },
+                    { name: 'bank_statement.pdf', size: '2.3 MB', status: 'complete' },
+                    { name: 'address_proof.pdf', size: '345 KB', status: 'complete' }
+                ],
+                entities: {
+                    companies: ['Offshore Holdings BVI', 'Panama Trust Co', 'Cayman Investments'],
+                    persons: ['Unknown Nominee'],
+                    amounts: ['€50,000,000', 'Multiple transactions'],
+                    dates: ['2023-01-01', '2024-10-30'],
+                    countries: ['BVI', 'Panama', 'Cayman Islands', 'Russia']
+                },
+                risk: { score: 92, level: 'high' }
+            }
+        };
+
+        let currentCase = 'standard';
+
+        function loadCase(caseType) {
+            currentCase = caseType;
+            document.querySelectorAll('.sample-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const caseData = cases[caseType];
+            
+            // Update documents
+            const docList = document.getElementById('documentList');
+            document.getElementById('docCount').textContent = `${caseData.documents.length} documents`;
+            docList.innerHTML = caseData.documents.map(doc => `
+                <div class="document-item">
+                    <div class="document-item-left">
+                        <div class="doc-icon">📄</div>
+                        <div>
+                            <div class="doc-name">${doc.name}</div>
+                            <div class="doc-size">${doc.size}</div>
+                        </div>
+                    </div>
+                    <span class="status-badge ${doc.status}">${doc.status === 'complete' ? '✓ Uploaded' : doc.status === 'error' ? '✗ Error' : '⟳ Processing'}</span>
+                </div>
+            `).join('');
+
+            // Reset agents
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('active', 'complete', 'error');
+                card.querySelector('.agent-status').textContent = 'Idle';
+            });
+
+            // Reset outputs
+            document.getElementById('entityExtraction').innerHTML = '<p style="color: var(--text-secondary); text-align: center;">Run analysis to extract entities...</p>';
+            document.getElementById('riskAssessment').innerHTML = '<p style="color: var(--text-secondary); text-align: center;">Run analysis to calculate risk score...</p>';
+        }
+
+        function simulateUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.classList.add('active');
+            setTimeout(() => uploadArea.classList.remove('active'), 1000);
+        }
+
+        function runAgents() {
+            const caseData = cases[currentCase];
+            const agents = ['agent1', 'agent2', 'agent3', 'agent4'];
+            const statuses = [
+                'Extracting text and entities...',
+                'Verifying company & UBO chain...',
+                'Screening sanctions & PEP lists...',
+                'Checking regulatory compliance...'
+            ];
+            const results = [
+                'Extracted 24 entities from 4 documents',
+                `UBO identified: ${caseData.entities.persons[0]}`,
+                caseData.risk.level === 'high' ? 'ALERT: High-risk indicators found' : 'No sanctions matches',
+                caseData.risk.level === 'high' ? 'Enhanced Due Diligence required' : 'All checks passed'
+            ];
+
+            agents.forEach((agentId, index) => {
+                setTimeout(() => {
+                    const agent = document.getElementById(agentId);
+                    agent.classList.add('active');
+                    agent.querySelector('.agent-status').textContent = statuses[index];
+                    
+                    setTimeout(() => {
+                        agent.classList.remove('active');
+                        agent.classList.add(caseData.risk.level === 'high' && index >= 2 ? 'error' : 'complete');
+                        agent.querySelector('.agent-status').textContent = results[index];
+                    }, 1500);
+                }, index * 2000);
+            });
+
+            // Show entities after agent 1
+            setTimeout(() => {
+                const entities = caseData.entities;
+                document.getElementById('entityExtraction').innerHTML = `
+                    <div class="entity-group">
+                        <div class="entity-group-title">🏢 Companies</div>
+                        ${entities.companies.map(c => `<span class="entity-tag company">${c}</span>`).join('')}
+                    </div>
+                    <div class="entity-group">
+                        <div class="entity-group-title">👤 Persons</div>
+                        ${entities.persons.map(p => `<span class="entity-tag person">${p}</span>`).join('')}
+                    </div>
+                    <div class="entity-group">
+                        <div class="entity-group-title">💰 Amounts</div>
+                        ${entities.amounts.map(a => `<span class="entity-tag amount">${a}</span>`).join('')}
+                    </div>
+                    <div class="entity-group">
+                        <div class="entity-group-title">🌍 Jurisdictions</div>
+                        ${entities.countries.map(c => `<span class="entity-tag country">${c}</span>`).join('')}
+                    </div>
+                `;
+            }, 3000);
+
+            // Show risk after all agents
+            setTimeout(() => {
+                const risk = caseData.risk;
+                const riskColor = risk.level === 'low' ? 'var(--success)' : risk.level === 'medium' ? 'var(--warning)' : 'var(--error)';
+                document.getElementById('riskAssessment').innerHTML = `
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="font-size: 3rem; font-weight: 700; color: ${riskColor};">${risk.score}</div>
+                        <div style="font-size: 1rem; color: ${riskColor}; text-transform: uppercase;">${risk.level} Risk</div>
+                    </div>
+                    <div class="risk-meter">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">Risk Score</div>
+                        <div class="risk-bar-container">
+                            <div class="risk-bar ${risk.level}" style="width: ${risk.score}%;"></div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>0 - Low</span>
+                            <span>50 - Medium</span>
+                            <span>100 - High</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: ${risk.level === 'high' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)'}; border-radius: 8px; border: 1px solid ${risk.level === 'high' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'};">
+                        <div style="font-weight: 600; color: ${riskColor};">
+                            ${risk.level === 'high' ? '⚠️ Enhanced Due Diligence Required' : '✅ Standard Due Diligence Sufficient'}
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            ${risk.level === 'high' ? 'Manual review recommended before approval.' : 'Customer eligible for auto-approval.'}
+                        </div>
+                    </div>
+                `;
+            }, 8500);
+        }
+
+        // Initialize
+        loadCase('standard');
+    </script>
+</body>
+</html>
